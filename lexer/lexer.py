@@ -8,14 +8,24 @@ from lexer.tokens import (
 
 
 class LexerError(Exception):
-    def __init__(self, code, message, line, column):
+    def __init__(
+        self, code, message, line, column,
+        filename="<input>", severity="ERROR"
+    ):
         self.code = code
         self.message = message
         self.line = line
         self.column = column
+        self.filename = filename
+        self.severity = severity
 
-        super().__init__(
-            f"{code} at line {line}, column {column}: {message}"
+        super().__init__(message)
+
+    def __str__(self):
+        return (
+            f"{self.severity} [{self.code}] "
+            f"{self.filename}:{self.line}:{self.column}: "
+            f"{self.message}"
         )
 
 
@@ -78,36 +88,12 @@ class Lexer:
         previous_text = self.source[line_start:self.position]
         return all(char in " \t\r" for char in previous_text)
 
-    def check_line_splicing(self):
-        if self.current_char() != "\\":
-            return
-
-        if self.peek() == "\n":
-            raise LexerError(
-                "UNSUPPORTED_LINE_SPLICING",
-                "Backslash-newline splicing is not supported",
-                self.line,
-                self.column,
-            )
-
-        if self.peek() == "\r":
-            next_position = self.position + 2
-
-            if (
-                next_position < len(self.source)
-                and self.source[next_position] == "\n"
-            ):
-                raise LexerError(
-                    "UNSUPPORTED_LINE_SPLICING",
-                    "Backslash-newline splicing is not supported",
-                    self.line,
-                    self.column,
-                )
-
     def check_preprocessor_directive(self):
         char = self.current_char()
 
-        is_hash_directive = char == "#" and self.is_line_prefix()
+        is_hash_directive = (
+            char == "#" and self.is_line_prefix()
+        )
 
         is_alternative_directive = (
             char == "%"
@@ -146,6 +132,35 @@ class Lexer:
                     line_number,
                     2049,
                 )
+
+    def validate_no_line_splicing(self):
+        line = 1
+        column = 1
+        i = 0
+
+        while i < len(self.source):
+            char = self.source[i]
+
+            if char == "\\" and i + 1 < len(self.source):
+                if self.source[i + 1] == "\n" or (
+                    self.source[i + 1] == "\r"
+                    and i + 2 < len(self.source)
+                    and self.source[i + 2] == "\n"
+                ):
+                    raise LexerError(
+                        "UNSUPPORTED_LINE_SPLICING",
+                        "Backslash-newline splicing is not supported",
+                        line,
+                        column,
+                    )
+
+            if char == "\n":
+                line += 1
+                column = 1
+            else:
+                column += 1
+
+            i += 1
 
     def skip_comment(self):
         # Single-line comment: //
@@ -247,16 +262,16 @@ class Lexer:
 
     def tokenize(self):
         self.validate_source_limits()
+        self.validate_no_line_splicing()
+
         tokens = []
 
         while self.current_char() is not None:
-
             self.skip_whitespace()
 
             if self.current_char() is None:
                 break
 
-            self.check_line_splicing()
             self.check_preprocessor_directive()
 
             if self.skip_comment():
@@ -317,6 +332,7 @@ class Lexer:
 
         if len(tokens) > 4000:
             token = tokens[4000]
+
             raise LexerError(
                 "RESOURCE_LIMIT_ERROR",
                 "Source file exceeds 4000 tokens",
@@ -324,10 +340,16 @@ class Lexer:
                 token.column,
             )
 
-        tokens.append(Token("EOF", "", self.line, self.column))
+        tokens.append(
+            Token("EOF", "", self.line, self.column)
+        )
 
         return tokens
 
 
-def tokenize(source):
-    return Lexer(source).tokenize()
+def tokenize(source, filename="<input>"):
+    try:
+        return Lexer(source).tokenize()
+    except LexerError as error:
+        error.filename = filename
+        raise

@@ -115,3 +115,19 @@ test_valid(
     "Exactly 4000 tokens",
     "0\n" * 4000
 )
+# Diagnostic information test
+
+try:
+    tokenize("int main(void) { return @; }", "example.cm")
+except LexerError as error:
+    print("\nDIAGNOSTIC TEST")
+    print(error)
+    print("Code:", error.code)
+    print("Severity:", error.severity)
+    print("File:", error.filename)
+    print("Line:", error.line)
+    print("Column:", error.column)
+
+test_invalid("Line splicing inside single-line comment", "// comment \\\nint main(void) { return 0; }", "UNSUPPORTED_LINE_SPLICING")
+
+test_invalid("Line splicing inside block comment", "/* comment \\\n*/ int main(void) { return 0; }", "UNSUPPORTED_LINE_SPLICING")
