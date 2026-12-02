@@ -90,3 +90,28 @@ test_invalid(
     "int main(void) { int café = 1; return 0; }",
     "LEXICAL_ERROR"
 )
+
+# Resource limit tests
+
+test_invalid(
+    "Source exceeds 32 KiB",
+    " " * 32769,
+    "RESOURCE_LIMIT_ERROR"
+)
+
+test_invalid(
+    "Line exceeds 2048 characters",
+    " " * 2049,
+    "RESOURCE_LIMIT_ERROR"
+)
+
+test_invalid(
+    "More than 4000 tokens",
+    " ".join(["0"] * 4001),
+    "RESOURCE_LIMIT_ERROR"
+)
+
+test_valid(
+    "Exactly 4000 tokens",
+    "0\n" * 4000
+)

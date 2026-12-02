@@ -123,6 +123,30 @@ class Lexer:
                 self.column,
             )
 
+    def validate_source_limits(self):
+        # Maximum source size: 32 KiB
+        if len(self.source.encode("utf-8")) > 32768:
+            raise LexerError(
+                "RESOURCE_LIMIT_ERROR",
+                "Source file exceeds 32 KiB",
+                1,
+                1,
+            )
+
+        # Maximum line length: 2048 characters
+        for line_number, line_text in enumerate(
+            self.source.split("\n"), start=1
+        ):
+            line_text = line_text.rstrip("\r")
+
+            if len(line_text) > 2048:
+                raise LexerError(
+                    "RESOURCE_LIMIT_ERROR",
+                    "Source line exceeds 2048 characters",
+                    line_number,
+                    2049,
+                )
+
     def skip_comment(self):
         # Single-line comment: //
         if self.current_char() == "/" and self.peek() == "/":
@@ -222,6 +246,7 @@ class Lexer:
         return Token(token_type, value, start_line, start_column)
 
     def tokenize(self):
+        self.validate_source_limits()
         tokens = []
 
         while self.current_char() is not None:
@@ -288,6 +313,15 @@ class Lexer:
                 f"Unexpected character '{char}'",
                 self.line,
                 self.column,
+            )
+
+        if len(tokens) > 4000:
+            token = tokens[4000]
+            raise LexerError(
+                "RESOURCE_LIMIT_ERROR",
+                "Source file exceeds 4000 tokens",
+                token.line,
+                token.column,
             )
 
         tokens.append(Token("EOF", "", self.line, self.column))
