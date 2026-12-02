@@ -1,6 +1,7 @@
 
 
 
+
 import argparse
 
 from lexer.lexer import tokenize
@@ -42,6 +43,12 @@ def main():
         help="Display tokens"
     )
 
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Check source syntax without generating output"
+    )
+
     args = parser.parse_args()
 
     if args.capabilities:
@@ -49,7 +56,8 @@ def main():
         print("Lexer: Available")
         print("Parser: Available")
         print("AST: Available")
-        print("Backend: QBE 1.3")
+        print("QBE Backend: Available (IL to Assembly tested)")
+        print("Student IR integration: Pending")
         print("Target: amd64_sysv")
         return
 
@@ -78,9 +86,15 @@ def main():
 
         if args.dump_ast:
             print(dump_ast_output(ast))
+
+        elif args.check:
+            print("Syntax check successful!")
+            print("Source file:", args.source)
+
         else:
             print("Compilation successful!")
             print("Source file:", args.source)
+            print("Note: Assembly generation is not integrated yet.")
 
     except Exception as error:
         print("Compilation failed:")

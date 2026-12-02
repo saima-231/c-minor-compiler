@@ -1,5 +1,6 @@
 
 
+
 from lexer.lexer import tokenize
 from parser.parser import parse
 from parser.ast_nodes import dump_ast
@@ -23,6 +24,3 @@ def dump_ast_output(ast):
 def compile_to_assembly(qbe_il, output_file):
     # Step 3: Generate Assembly using QBE Backend
     return generate_assembly(qbe_il, output_file)
-
-def dump_ast_output(ast):
-    return dump_ast(ast)
