@@ -3,3 +3,4 @@ __pycache__/
 .venv/
 qbe-1.3/
 qbe-1.3.tar.xz
+*.s
