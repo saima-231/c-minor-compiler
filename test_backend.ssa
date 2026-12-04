@@ -1,0 +1,14 @@
+export function w $main() {
+@start
+    %slot0 =l alloc4 4
+    %slot1 =l alloc4 4
+    %slot2 =l alloc4 4
+    storew 10, %slot0
+    storew 20, %slot1
+    %v0 =w loadw %slot0
+    %v1 =w loadw %slot1
+    %v2 =w add %v0, %v1
+    storew %v2, %slot2
+    %v3 =w loadw %slot2
+    ret %v3
+}
