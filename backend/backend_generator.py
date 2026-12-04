@@ -11,11 +11,16 @@ QBE_EXECUTABLE = PROJECT_ROOT / "qbe-1.3" / ("qbe.exe" if os.name == "nt" else "
 
 
 def _run_command(command, error_message):
-    result = subprocess.run(
-        command,
-        capture_output=True,
-        text=True
-    )
+    try:
+        result = subprocess.run(
+            command,
+            capture_output=True,
+            text=True
+        )
+    except FileNotFoundError as exc:
+        raise RuntimeError(
+            f"Required executable not found: {command[0]}"
+        ) from exc
 
     if result.returncode != 0:
         details = result.stderr.strip() or result.stdout.strip()
