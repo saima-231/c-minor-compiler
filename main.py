@@ -163,7 +163,8 @@ def main():
                 args.source
             )
             print_tokens(tokens)
-            return 0
+            if not (args.dump_ast or args.dump_symbols or args.dump_ir or args.emit_backend_ir):
+                return 0
 
         # AST dump
         if args.dump_ast:
@@ -172,7 +173,8 @@ def main():
                 args.source
             )
             print(dump_ast_output(ast))
-            return 0
+            if not (args.dump_symbols or args.dump_ir or args.emit_backend_ir):
+                return 0
 
         # Backend IL generation
         if args.emit_backend_ir:
@@ -198,7 +200,8 @@ def main():
             else:
                 print(qbe_il)
 
-            return 0
+            if not (args.dump_symbols or args.dump_ir):
+                return 0
 
         # Source checking
         if args.check:
