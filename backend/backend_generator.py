@@ -1,4 +1,5 @@
 
+import os
 import subprocess
 import tempfile
 from pathlib import Path
@@ -6,7 +7,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-QBE_EXECUTABLE = PROJECT_ROOT / "qbe-1.3" / "qbe.exe"
+QBE_EXECUTABLE = PROJECT_ROOT / "qbe-1.3" / ("qbe.exe" if os.name == "nt" else "qbe")
 
 
 def _run_command(command, error_message):
