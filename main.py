@@ -1,5 +1,4 @@
 
-
 import argparse
 import sys
 from pathlib import Path
@@ -10,6 +9,8 @@ from driver.compiler import (
     compile_to_ir,
     compile_source_to_qbe,
     compile_to_assembly,
+    compile_to_object,
+    compile_to_executable,
     dump_ast_output,
     dump_ir_output,
 )
@@ -90,6 +91,12 @@ def main():
         help="Check source without generating assembly"
     )
 
+    parser.add_argument(
+        "--build",
+        action="store_true",
+        help="Generate assembly, object file and executable"
+    )
+
     args = parser.parse_args()
 
     # Compiler capabilities
@@ -111,6 +118,8 @@ def main():
         print("Student IR: Available")
         print("QBE IL Conversion: Available")
         print("Assembly Generation: Available")
+        print("Object Generation: Available")
+        print("Executable Generation: Available")
         print("Accepted Source Files: .cm, .c")
         print("Preprocessor: Disabled")
         print("LLVM Backend: Not Supported")
@@ -120,6 +129,25 @@ def main():
     if not args.source:
         parser.print_help()
         return 0
+
+    # Validate incompatible options
+    stage_dumps = (
+        args.dump_tokens
+        or args.dump_ast
+        or args.dump_symbols
+        or args.dump_ir
+        or args.emit_backend_ir
+    )
+
+    if args.check and (stage_dumps or args.build):
+        parser.error(
+            "--check cannot be combined with dump or build options."
+        )
+
+    if args.build and stage_dumps:
+        parser.error(
+            "--build cannot be combined with dump options."
+        )
 
     try:
         source_path = Path(args.source)
@@ -166,10 +194,7 @@ def main():
                     encoding="utf-8"
                 )
 
-                print(
-                    "Backend IR file:",
-                    backend_ir_path
-                )
+                print("Backend IR file:", backend_ir_path)
             else:
                 print(qbe_il)
 
@@ -186,7 +211,7 @@ def main():
             print("Source file:", args.source)
             return 0
 
-        # Semantic analysis and Student IR
+        # Semantic Analysis and Student IR
         _, semantic_result, ir_program = compile_to_ir(
             source_code,
             args.source
@@ -201,28 +226,55 @@ def main():
             print(dump_ir_output(ir_program))
 
         if args.dump_symbols or args.dump_ir:
-            if not args.output:
-                return 0
+            return 0
 
-        # QBE IL generation
+        # Build requires Linux x86-64 toolchain
+        if args.build and sys.platform != "linux":
+            raise RuntimeError(
+                "Executable building requires Linux x86-64. "
+                "Please use Ubuntu or WSL."
+            )
+
+        # Generate QBE IL
         _, _, _, qbe_il = compile_source_to_qbe(
             source_code,
             args.source
         )
 
-        # Assembly generation
-        output_file = args.output or str(
+        # Generate Assembly
+        assembly_file = args.output or str(
             source_path.with_suffix(".s")
         )
 
         assembly_path = compile_to_assembly(
             qbe_il,
-            output_file
+            assembly_file
         )
+
+        print("Assembly file:", assembly_path)
+
+        # Generate Object and Executable
+        if args.build:
+            assembly_path = Path(assembly_path)
+
+            object_path = assembly_path.with_suffix(".o")
+            executable_path = assembly_path.with_suffix("")
+
+            compile_to_object(
+                assembly_path,
+                object_path
+            )
+
+            compile_to_executable(
+                object_path,
+                executable_path
+            )
+
+            print("Object file:", object_path)
+            print("Executable:", executable_path)
 
         print("Compilation successful!")
         print("Source file:", args.source)
-        print("Assembly file:", assembly_path)
 
         return 0
 
