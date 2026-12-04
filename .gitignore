@@ -9,3 +9,4 @@ qbe_call_test.ssa
 qbe_memory_test.ssa
 qbe_syntax_test.ssa
 test.cm
+*.egg-info/
