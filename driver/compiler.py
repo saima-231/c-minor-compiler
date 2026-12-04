@@ -1,14 +1,16 @@
 
 
-
-
 from lexer.lexer import tokenize
 from parser.parser import parse
 from parser.ast_nodes import dump_ast
 from semantic import analyze
 from ir import generate_ir, dump_ir
 from backend.qbe_converter import generate_qbe_il
-from backend.backend_generator import generate_assembly
+from backend.backend_generator import (
+    generate_assembly,
+    generate_object,
+    generate_executable,
+)
 
 
 def compile_source(source, filename="<input>"):
@@ -60,3 +62,21 @@ def dump_ir_output(ir_program):
 def compile_to_assembly(qbe_il, output_file):
     # Step 6: Generate Assembly using QBE
     return generate_assembly(qbe_il, output_file)
+
+
+def compile_to_object(assembly_file, output_file, gcc_path="gcc"):
+    # Step 7: Generate Object File
+    return generate_object(
+        assembly_file,
+        output_file,
+        gcc_path
+    )
+
+
+def compile_to_executable(object_file, output_file, gcc_path="gcc"):
+    # Step 8: Generate Executable
+    return generate_executable(
+        object_file,
+        output_file,
+        gcc_path
+    )

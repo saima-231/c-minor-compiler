@@ -1,8 +1,5 @@
 
 
-
-
-
 import argparse
 import sys
 from pathlib import Path
@@ -42,7 +39,7 @@ def main():
     parser.add_argument(
         "-o",
         "--output",
-        help="Output assembly file"
+        help="Output file"
     )
 
     parser.add_argument(
@@ -82,6 +79,12 @@ def main():
     )
 
     parser.add_argument(
+        "--emit-backend-ir",
+        action="store_true",
+        help="Generate and display QBE backend IL"
+    )
+
+    parser.add_argument(
         "--check",
         action="store_true",
         help="Check source without generating assembly"
@@ -89,16 +92,29 @@ def main():
 
     args = parser.parse_args()
 
+    # Compiler capabilities
     if args.capabilities:
         print("C Minor Compiler")
+        print("Language: C Minor")
+        print("Compiler Version: 1.0")
+        print("Target: Linux x86-64")
+        print("ABI: System V AMD64")
+        print("Object Format: ELF")
+        print("Backend: QBE")
+        print("Backend Version: QBE 1.3")
+        print("Backend Target: amd64_sysv")
         print("Lexer: Available")
         print("Parser: Available")
         print("AST: Available")
         print("Semantic Analysis: Available")
+        print("Symbol Tables: Available")
         print("Student IR: Available")
         print("QBE IL Conversion: Available")
-        print("QBE Backend: Available")
-        print("Target: amd64_sysv")
+        print("Assembly Generation: Available")
+        print("Accepted Source Files: .cm, .c")
+        print("Preprocessor: Disabled")
+        print("LLVM Backend: Not Supported")
+        print("Backend Selection: Single backend (QBE)")
         return 0
 
     if not args.source:
@@ -112,6 +128,7 @@ def main():
             encoding="utf-8"
         )
 
+        # Token dump
         if args.dump_tokens:
             tokens = tokenize(
                 source_code,
@@ -120,6 +137,7 @@ def main():
             print_tokens(tokens)
             return 0
 
+        # AST dump
         if args.dump_ast:
             ast = compile_source(
                 source_code,
@@ -128,16 +146,48 @@ def main():
             print(dump_ast_output(ast))
             return 0
 
+        # Backend IL generation
+        if args.emit_backend_ir:
+            _, _, _, qbe_il = compile_source_to_qbe(
+                source_code,
+                args.source
+            )
+
+            if args.output:
+                backend_ir_path = Path(args.output)
+
+                backend_ir_path.parent.mkdir(
+                    parents=True,
+                    exist_ok=True
+                )
+
+                backend_ir_path.write_text(
+                    qbe_il,
+                    encoding="utf-8"
+                )
+
+                print(
+                    "Backend IR file:",
+                    backend_ir_path
+                )
+            else:
+                print(qbe_il)
+
+            return 0
+
+        # Source checking
         if args.check:
             compile_to_ir(
                 source_code,
                 args.source
             )
+
             print("Compilation check successful!")
             print("Source file:", args.source)
             return 0
 
-        ast, semantic_result, ir_program = compile_to_ir(
+        # Semantic analysis and Student IR
+        _, semantic_result, ir_program = compile_to_ir(
             source_code,
             args.source
         )
@@ -154,11 +204,13 @@ def main():
             if not args.output:
                 return 0
 
+        # QBE IL generation
         _, _, _, qbe_il = compile_source_to_qbe(
             source_code,
             args.source
         )
 
+        # Assembly generation
         output_file = args.output or str(
             source_path.with_suffix(".s")
         )
@@ -175,8 +227,8 @@ def main():
         return 0
 
     except Exception as error:
-        print("Compilation failed:")
-        print(error)
+        print("Compilation failed:", file=sys.stderr)
+        print(error, file=sys.stderr)
         return 1
 
 
