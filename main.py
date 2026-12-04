@@ -98,7 +98,8 @@ def main():
     )
 
     args = parser.parse_args()
-
+    if not args.source and not args.capabilities:
+        parser.error("the following arguments are required: source")
     # Compiler capabilities
     if args.capabilities:
         print("C Minor Compiler")
