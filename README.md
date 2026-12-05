@@ -45,6 +45,7 @@ C Minor Source Code
         |
         v
  Object File / Executable
+```
 ## 3. Requirements
 
 - Ubuntu or Linux
