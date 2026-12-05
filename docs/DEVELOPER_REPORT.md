@@ -126,8 +126,10 @@ assembler/linker are used for native object and executable generation.
 - GCC and the system assembler/linker are used for object-file generation
   and executable linking.
 - Python standard-library modules are used by the compiler implementation.
-- QBE license and source information must be included with the submitted
-  project materials.
+- QBE 1.3 is used as the external backend compiler.
+- Upstream project and source: http://c9x.me/compile/
+- The QBE license is included in third_party/QBE-LICENSE.
+- QBE is an external dependency and is not included in this repository.
 
 ### AI Assistance Disclosure
 
