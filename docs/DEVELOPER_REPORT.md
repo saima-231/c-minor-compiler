@@ -85,3 +85,56 @@ The SRS test runner reported 152 unique inputs passed and 0 failed in the latest
 ## 10. Conclusion
 
 The project implements the major stages of a C Minor compiler, from source analysis through native code generation. The automated lexer, parser, and SRS test suites passed in the latest verification run.
+
+## 11. Build and Verification Commands
+
+Run the compiler test suite:
+
+    python3 test_lexer.py
+    python3 test_lexer_srs.py
+    python3 test_parser.py
+    python3 test_srs.py
+
+Check a source program:
+
+    python3 main.py example.cm --check
+
+Generate Student IR:
+
+    python3 main.py example.cm --dump-ir
+
+Generate backend IL:
+
+    python3 main.py example.cm --emit-backend-ir
+
+Generate assembly, object file, and executable:
+
+    python3 main.py example.cm --build
+
+Run the generated executable:
+
+    ./example
+
+The project requires Python 3 and QBE 1.3. GCC and the system
+assembler/linker are used for native object and executable generation.
+
+## 12. Third-Party Tools and AI Assistance
+
+### Third-Party Tools
+
+- QBE 1.3 is used as the external backend for native assembly generation.
+- GCC and the system assembler/linker are used for object-file generation
+  and executable linking.
+- Python standard-library modules are used by the compiler implementation.
+- QBE license and source information must be included with the submitted
+  project materials.
+
+### AI Assistance Disclosure
+
+AI assistance (ChatGPT) was used during project development for technical
+guidance, debugging support, test-case preparation, and documentation
+improvement.
+
+The project team reviewed the implementation, executed the tests, and
+verified the compiler's behavior. The team remains responsible for the
+submitted implementation and its correctness.

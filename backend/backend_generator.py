@@ -12,6 +12,10 @@ QBE_EXECUTABLE = PROJECT_ROOT / "qbe-1.3" / ("qbe.exe" if os.name == "nt" else "
 
 
 def _run_command(command, error_message):
+    import shlex
+
+    command_text = shlex.join(str(part) for part in command)
+
     try:
         result = subprocess.run(
             command,
@@ -20,12 +24,19 @@ def _run_command(command, error_message):
         )
     except FileNotFoundError as exc:
         raise RuntimeError(
-            f"Required executable not found: {command[0]}"
+            f"External tool not found: {command[0]}\\n"
+            f"Command: {command_text}"
         ) from exc
 
     if result.returncode != 0:
         details = result.stderr.strip() or result.stdout.strip()
-        raise RuntimeError(details or error_message)
+
+        raise RuntimeError(
+            f"External tool failed: {command[0]}\\n"
+            f"Command: {command_text}\\n"
+            f"Exit status: {result.returncode}\\n"
+            f"{details or error_message}"
+        )
 
     return result
 

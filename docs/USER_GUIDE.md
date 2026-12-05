@@ -135,3 +135,64 @@ Run the test suite:
 ## 10. Backend
 
 The compiler currently supports QBE 1.3 and targets Linux x86-64 using the System V AMD64 ABI.
+
+## 11. Output Files
+
+The default compilation command:
+
+    cminorcc example.cm
+
+generates:
+
+    example.s
+
+The backend IL can be saved using:
+
+    cminorcc example.cm --emit-backend-ir -o example.ssa
+
+Building an executable:
+
+    cminorcc example.cm --build
+
+generates:
+
+- example.s — native assembly
+- example.o — object file
+- example — executable program
+
+GCC and the system assembler/linker are used for native object-file
+generation and executable linking. GCC is not used to compile C Minor
+source files.
+
+## 12. Additional CLI Commands
+
+Display compiler version:
+
+    cminorcc --version
+
+Display command-line help:
+
+    cminorcc --help
+
+## 13. Resource Limits
+
+The compiler enforces these limits:
+
+| Resource | Maximum |
+|---|---:|
+| Source file size | 32 KiB |
+| Source line length | 2048 characters |
+| Tokens | 4000 |
+| Block nesting | 16 |
+| Expression nesting | 16 |
+| Function parameters | 6 |
+
+Programs exceeding supported limits are rejected with diagnostics.
+
+## 14. Language Restrictions
+
+- C preprocessing is disabled.
+- Preprocessor directives are rejected.
+- Global variables are not supported.
+- Only the documented C Minor language features are accepted.
+- The compiler targets Linux x86-64 using the System V AMD64 ABI.
