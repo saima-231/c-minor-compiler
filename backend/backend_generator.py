@@ -1,6 +1,7 @@
 
 import os
 import subprocess
+import shutil
 import tempfile
 from pathlib import Path
 
@@ -50,9 +51,18 @@ def generate_assembly(
     if not isinstance(qbe_il, str) or not qbe_il.strip():
         raise ValueError("QBE IL code cannot be empty.")
 
-    executable = (
-        Path(qbe_path) if qbe_path else QBE_EXECUTABLE
-    )
+    if qbe_path:
+        executable = Path(qbe_path)
+    elif QBE_EXECUTABLE.is_file():
+        executable = QBE_EXECUTABLE
+    else:
+        system_qbe = shutil.which("qbe")
+        if system_qbe is None:
+            raise FileNotFoundError(
+                "QBE executable not found. Install QBE 1.3 "
+                "or add it to your system PATH."
+            )
+        executable = Path(system_qbe)
 
     if not executable.is_file():
         raise FileNotFoundError(

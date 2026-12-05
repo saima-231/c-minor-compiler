@@ -97,6 +97,13 @@ def main():
         help="Generate assembly, object file and executable"
     )
 
+    parser.add_argument(
+        "--backend",
+        choices=["qbe"],
+        default="qbe",
+        help="Select native backend (only QBE is supported)"
+    )
+
     args = parser.parse_args()
     if not args.source and not args.capabilities:
         parser.error("the following arguments are required: source")
@@ -125,6 +132,12 @@ def main():
         print("Preprocessor: Disabled")
         print("LLVM Backend: Not Supported")
         print("Backend Selection: Single backend (QBE)")
+        print("Maximum Source Size: 32768 bytes")
+        print("Maximum Source Line Length: 2048 characters")
+        print("Maximum Tokens: 4000")
+        print("Maximum Block Nesting: 16")
+        print("Maximum Expression Nesting: 16")
+        print("Maximum Function Parameters: 6")
         return 0
 
     if not args.source:
