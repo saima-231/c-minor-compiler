@@ -111,14 +111,23 @@ for i, source in enumerate(negative, 1):
 
 print("\n===== MALFORMED INPUT TESTS: 100 =====")
 
-for i in range(100):
-    value = i + 1
-    source = (
-        f"int function_{value}(void) {{ return {value}; }}\n"
-        f"int main(void) {{ int item_{value} = {value}; "
-        f"@ return item_{value}; }}"
-    )
-    run_case(f"malformed_{i+1}", source, False)
+malformed_generators = [
+    lambda i: f"int main(void) {{ @ return {i}; }}",
+    lambda i: f"int main(void) {{ return {i} }}",
+    lambda i: f"int main(void) {{ int x{i} = ; return 0; }}",
+    lambda i: f"int main(void) {{ if ({i} return 0; }}",
+    lambda i: f"int main(void) {{ return missing{i}; }}",
+    lambda i: f"int main(void) {{ int x{i} = 1; int x{i} = 2; return 0; }}",
+    lambda i: f"int main(void) {{ return unknown{i}(); }}",
+    lambda i: f"int main(void) {{ break; return {i}; }}",
+    lambda i: f"int main(void) {{ continue; return {i}; }}",
+    lambda i: f"int function{i}(int a, int b, int c, int d, int e, int f, int g) {{ return a; }} int main(void) {{ return 0; }}"
+]
+
+for category, generator in enumerate(malformed_generators, 1):
+    for variation in range(10):
+        i = (category - 1) * 10 + variation + 1
+        run_case(f"malformed_{i}", generator(i), False)
 
 print("\n===== CAPACITY TEST: 32 FUNCTIONS =====")
 functions = "\n".join(

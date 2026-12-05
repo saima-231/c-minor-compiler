@@ -67,9 +67,7 @@ Existing test files:
 - test_parser.py
 - test_srs.py
 
-The initial SRS test runner reported 152 passed and 0 failed executions, including capacity checks for 32 function definitions and 64 local declarations.
-
-The initial runner's repeated invalid-input cases require further diversification before claiming full distinct-case coverage.
+The SRS test runner reported 152 unique inputs passed and 0 failed in the latest run. Coverage includes 25 positive cases, 25 negative cases, 100 malformed-input variations across 10 error categories, and capacity checks for 32 function definitions and 64 local declarations. Each malformed-input execution has a 5-second timeout.
 
 ## 8. Team Contributions
 
@@ -86,4 +84,4 @@ The initial runner's repeated invalid-input cases require further diversificatio
 
 ## 10. Conclusion
 
-The project implements the major stages of a C Minor compiler, from source analysis through native code generation. Further SRS validation and testing are required before final submission.
+The project implements the major stages of a C Minor compiler, from source analysis through native code generation. The automated lexer, parser, and SRS test suites passed in the latest verification run.

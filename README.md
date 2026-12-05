@@ -92,6 +92,7 @@ Show compiler information:
     python3 test_lexer.py
     python3 test_lexer_srs.py
     python3 test_parser.py
+    python3 test_srs.py
 
 ## 7. Project Structure
 
