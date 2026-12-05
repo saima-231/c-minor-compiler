@@ -1,0 +1,89 @@
+# C Minor Compiler — Developer Report
+
+## 1. Project Overview
+
+This project implements a compiler for the C Minor programming language using Python. It translates source programs into native assembly through the QBE 1.3 backend.
+
+## 2. System Architecture
+
+The compiler consists of the following stages:
+
+1. **Lexical Analysis:** Converts source characters into tokens and reports lexical errors.
+2. **Syntax Analysis:** Checks grammatical structure and constructs an Abstract Syntax Tree.
+3. **Semantic Analysis:** Checks declarations, scopes, names, function calls, types, and control flow.
+4. **Student IR Generation:** Converts the AST into the project's intermediate representation.
+5. **QBE IL Conversion:** Converts Student IR into QBE Intermediate Language.
+6. **Backend Generation:** Invokes QBE to generate native assembly.
+
+## 3. Implementation Technologies
+
+- Python 3
+- QBE 1.3
+- Ubuntu/Linux
+- Git and GitHub
+- System V AMD64 ABI
+- ELF object format
+
+The implementation uses Python standard-library modules and does not require third-party Python runtime packages.
+
+## 4. Project Modules
+
+| Module | Responsibility |
+|---|---|
+| lexer | Tokenization and lexical diagnostics |
+| parser | Grammar analysis and AST construction |
+| semantic | Semantic validation and symbol tables |
+| ir | Student intermediate representation |
+| backend | QBE IL conversion and assembly generation |
+| driver | Coordination of compiler stages |
+| main.py | Command-line interface |
+
+## 5. Design Decisions
+
+- Python is used for compiler implementation as required by the project specification.
+- QBE 1.3 is used as the native backend.
+- The target platform is Linux x86-64.
+- The System V AMD64 ABI is used.
+- C preprocessing is disabled.
+- LLVM is not implemented; QBE is the supported backend.
+
+## 6. Resource Limits
+
+The compiler enforces the following documented limits:
+
+- Maximum source size: 32 KiB
+- Maximum source line length: 2048 characters
+- Maximum tokens: 4000
+- Maximum block nesting: 16
+- Maximum expression nesting: 16
+- Maximum function parameters: 6
+
+## 7. Testing
+
+Existing test files:
+
+- test_lexer.py
+- test_lexer_srs.py
+- test_parser.py
+- test_srs.py
+
+The initial SRS test runner reported 152 passed and 0 failed executions, including capacity checks for 32 function definitions and 64 local declarations.
+
+The initial runner's repeated invalid-input cases require further diversification before claiming full distinct-case coverage.
+
+## 8. Team Contributions
+
+- Saima: Lexer, parser, and AST.
+- Fariba: Semantic analysis and Student IR.
+- Chaity: Backend and compiler driver.
+
+## 9. Current Limitations
+
+- Only the QBE backend is supported.
+- C preprocessing is disabled.
+- Unsupported language features are rejected.
+- The compiler targets Linux x86-64.
+
+## 10. Conclusion
+
+The project implements the major stages of a C Minor compiler, from source analysis through native code generation. Further SRS validation and testing are required before final submission.
